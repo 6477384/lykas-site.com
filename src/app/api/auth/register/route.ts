@@ -1,56 +1,39 @@
-'use node';
+import { NextResponse } from 'next/server';
+import { kv } from '@vercel/kv';
 
 export const dynamic = 'force-dynamic';
 
-import { NextRequest, NextResponse } from 'next/server';
-import { hashPassword } from '@/lib/auth';
-import { createUser, getUserByUsername, getNextUid } from '@/lib/kv';
+export async function GET() {
+  const env = {
+    KV_REST_API_URL: !!process.env.KV_REST_API_URL,
+    KV_REST_API_TOKEN: !!process.env.KV_REST_API_TOKEN,
+    UPSTASH_REDIS_REST_URL: !!process.env.UPSTASH_REDIS_REST_URL,
+    UPSTASH_REDIS_REST_TOKEN: !!process.env.UPSTASH_REDIS_REST_TOKEN,
+    REDIS_URL: !!process.env.REDIS_URL,
+    JWT_SECRET: !!process.env.JWT_SECRET,
+  };
 
-export async function POST(request: NextRequest) {
+  const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+
+  let kvTest: string;
   try {
-    const { username, email, password } = await request.json();
-
-    if (!username || !password) {
-      return NextResponse.json({ error: 'Никнейм и пароль обязательны' }, { status: 400 });
+    if (!kvUrl) {
+      kvTest = 'FAIL: нет URL переменной — база не подключена к проекту';
+    } else {
+      await kv.set('lykas:health', 'ok', { ex: 60 });
+      const val = await kv.get('lykas:health');
+      kvTest = val === 'ok' ? 'OK: база работает!' : `FAIL: записалось '${val}'`;
     }
-
-    if (username.length < 3 || username.length > 16) {
-      return NextResponse.json({ error: 'Никнейм должен быть от 3 до 16 символов' }, { status: 400 });
-    }
-
-    if (password.length < 6) {
-      return NextResponse.json({ error: 'Пароль должен быть минимум 6 символов' }, { status: 400 });
-    }
-
-    const existingUser = await getUserByUsername(username);
-    if (existingUser) {
-      return NextResponse.json({ error: 'Этот никнейм уже занят' }, { status: 400 });
-    }
-
-    const passwordHash = await hashPassword(password);
-    
-    // Owner gets UID 228
-    const isOwner = username.toLowerCase() === 'fallen';
-    
-    const user = await createUser({
-      username,
-      email,
-      passwordHash,
-      role: isOwner ? 'owner' : 'user',
-    });
-
-    return NextResponse.json({
-      success: true,
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        createdAt: user.createdAt,
-      },
-    });
-  } catch (error) {
-    console.error('Registration error:', error);
-    return NextResponse.json({ error: 'Ошибка сервера' }, { status: 500 });
+  } catch (e: any) {
+    kvTest = 'FAIL: ' + (e?.message || String(e)).slice(0, 200);
   }
+
+  return NextResponse.json({
+    status: kvTest.startsWith('OK') ? 'healthy' : 'broken',
+    env,
+    kvTest,
+    hint: kvUrl
+      ? null
+      : 'Иди в Vercel → Storage → твоя база Redis → убедись что она подключена (Connected) к проекту lykas-site-com, потом Redeploy',
+  });
 }
