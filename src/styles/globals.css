@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #0D0D11;
+  color: #EAEAEF;
+  min-height: 100vh;
+}
+
+::selection {
+  background-color: #96B4FF44;
+  color: #96B4FF;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #141418;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A2A35;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3A3A4A;
+}
+
+@layer components {
+  .btn-primary {
+    @apply px-6 py-2.5 bg-lykas-accent text-lykas-bg font-medium rounded-lg 
+           hover:bg-lykas-accentHover transition-colors duration-200
+           focus:outline-none focus:ring-2 focus:ring-lykas-accent focus:ring-offset-2 focus:ring-offset-lykas-bg
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply px-6 py-2.5 bg-lykas-card border border-lykas-border text-lykas-text font-medium rounded-lg
+           hover:bg-lykas-border transition-colors duration-200
+           focus:outline-none focus:ring-2 focus:ring-lykas-accent focus:ring-offset-2 focus:ring-offset-lykas-bg;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 bg-lykas-bg border border-lykas-border text-lykas-text 
+           rounded-lg placeholder-lykas-muted
+           focus:outline-none focus:border-lykas-accent focus:ring-1 focus:ring-lykas-accent
+           transition-colors duration-200;
+  }
+
+  .card {
+    @apply bg-lykas-card border border-lykas-border rounded-xl p-6;
+  }
+
+  .card-hover {
+    @apply card hover:border-lykas-accent/50 transition-colors duration-300;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-lykas-accent to-lykas-gold bg-clip-text text-transparent;
+  }
+
+  .glass {
+    @apply bg-lykas-card/80 backdrop-blur-md border border-lykas-border/50;
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #141418 25%, #222228 50%, #141418 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
